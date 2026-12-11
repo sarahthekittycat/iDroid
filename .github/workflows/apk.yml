@@ -133,8 +133,11 @@ jobs:
       - name: APK
         run: |
           scripts/build-apk.sh | tee build/apk.log
-          # Every part is in it: build-apk.sh only warns about a missing one.
-          if grep '^build-apk.sh: no' build/apk.log; then exit 1; fi
+          # Every part is in it: build-apk.sh only warns about a missing one (ignore version warnings).
+          if grep '^build-apk.sh: no' build/apk.log | grep -v 'no git'; then
+            echo "Missing required build parts (see warnings above)."
+            exit 1
+          fi
           NAME=iDroid-${GITHUB_REF_NAME//\//-}
           [[ "$GITHUB_REF" == refs/tags/* ]] || NAME=iDroid-$(git rev-parse --short HEAD)
           mkdir -p out && cp build/apk/idroid.apk "out/$NAME.apk"
